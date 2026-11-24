@@ -12,18 +12,18 @@
         restish = lib.mkRestishPackage {
           inherit pkgs;
           name = "restish";
-          settings.apis = { };
+          settings.apis.test.base_url = "https://example.invalid";
         };
       in
       {
         wrapper-runs = pkgs.runCommand "restnish-wrapper-runs" { nativeBuildInputs = [ restish ]; } ''
-          export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/home/.config"
+          export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/home/.config" RSH_CONFIG_DIR="$TMPDIR/other"
 
           restish --help >/dev/null
           cfg="$XDG_CONFIG_HOME/restish/restish.json"
           test -n "$(find "$cfg" -type f -perm 600 -print)"
           test "$(restish config path)" = "$(realpath "$cfg")"
-          grep -q '"apis"' "$cfg"
+          grep -Fq '"base_url":"https://example.invalid"' "$cfg"
 
           chmod 777 "$XDG_CONFIG_HOME/restish"
           restish --help >/dev/null

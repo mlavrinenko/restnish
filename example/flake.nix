@@ -1,9 +1,8 @@
 {
-  description = "restnish example with Figma profiles and a token-free API";
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     restnish = {
+      # TODO: use github:mlavrinenko/restnish after the first push.
       url = "path:..";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -16,25 +15,18 @@
         params = { "in" = "header"; name = "X-Figma-Token"; value = value; };
       };
       mkProfile = auth: {
-        credentials = {
-          PersonalAccessToken.auth_ref = auth;
-          PlanAccessToken.auth_ref = auth;
-        };
+        credentials.PersonalAccessToken.auth_ref = auth;
+        credentials.PlanAccessToken.auth_ref = auth;
       };
       settings = {
-        apis.figma = {
-          base_url = "https://api.figma.com";
-          spec_url = "https://raw.githubusercontent.com/figma/rest-api-spec/main/openapi/openapi.yaml";
-          command_layout = "tags";
-          profiles.personal = mkProfile "figma-personal";
-          profiles.work = mkProfile "figma-work";
-        };
-        apis.demo = {
-          base_url = "https://api.rest.sh";
-          spec_url = "https://api.rest.sh/openapi.json";
-          command_layout = "tags";
-          profiles.default = { };
-        };
+        apis.figma.base_url = "https://api.figma.com";
+        apis.figma.spec_url = "https://raw.githubusercontent.com/figma/rest-api-spec/main/openapi/openapi.yaml";
+        apis.figma.command_layout = "tags";
+        apis.figma.profiles.personal = mkProfile "figma-personal";
+        apis.figma.profiles.work = mkProfile "figma-work";
+        apis.demo.base_url = "https://api.rest.sh";
+        apis.demo.spec_url = "https://api.rest.sh/openapi.json";
+        apis.demo.command_layout = "tags";
         auth_profiles.figma-personal = mkAuth "env:FIGMA_PERSONAL_TOKEN";
         auth_profiles.figma-work = mkAuth "env:FIGMA_WORK_TOKEN";
       };
