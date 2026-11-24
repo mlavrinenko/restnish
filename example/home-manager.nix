@@ -14,5 +14,7 @@ in
     install -m 600 ${restish.configFile} "${config.xdg.configHome}/restish/restish.json"
   '';
 
+  home.sessionVariables.RSH_CONFIG = "${config.xdg.configHome}/restish/restish.json";
+
   home.packages = [ pkgs.restish ];
 }
