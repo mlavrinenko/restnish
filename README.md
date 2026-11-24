@@ -22,12 +22,11 @@ The example writes to your normal Restish config path. Back it up or point `HOME
 
 ```bash
 export FIGMA_PERSONAL_TOKEN=...
-nix run ./example# -- api sync figma
 nix run ./example# -- demo types get-types-example
-nix run ./example# -- -p personal figma users get-me
+RSH_PROFILE=personal nix run ./example# -- figma users get-me
 ```
 
-On a cold cache, run `api sync <api>` before `-p`. Restish 2.3.0 may otherwise ignore `-p` while fetching the spec.
+Restish 2.3.0 drops global flags while loading a cold spec. `RSH_PROFILE` works cold. Run `restish api sync figma` before relying on other flags or when you need the full command tree.
 
 Exports `mkConfigFile`, `mkWrapper`, `mkRestish`, and `mkRestishPackage`.
 
