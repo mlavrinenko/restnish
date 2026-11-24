@@ -5,11 +5,8 @@ rec {
     , name ? "restnish"
     , restish ? pkgs.restish
     }:
-      let
+      rec {
         configFile = pkgs.writeText "restish.json" (builtins.toJSON settings);
-      in
-      {
-        inherit configFile;
 
         # Restish rejects group/world-readable configs, and store files are world-readable.
         package = pkgs.writeShellApplication {
@@ -18,8 +15,7 @@ rec {
           text = ''
             cfg="''${XDG_CONFIG_HOME:-$HOME/.config}/restish/restish.json"
             dir="$(dirname "$cfg")"
-            [ -d "$dir" ] || install -d -m 700 "$dir"
-            chmod go-w "$dir"
+            install -d -m 700 "$dir"
             tmp="$(mktemp "$dir/.restish.json.XXXXXX")"
             trap 'rm -f "$tmp"' EXIT
             install -m 600 "${configFile}" "$tmp"

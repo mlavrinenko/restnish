@@ -4,9 +4,7 @@ Declarative [Restish](https://rest.sh) config for Nix.
 
 ```nix
 inputs.restnish.url = "github:mlavrinenko/restnish";
-```
 
-```nix
 packages.default = restnish.lib.mkRestishPackage {
   inherit pkgs;
   name = "restish";
