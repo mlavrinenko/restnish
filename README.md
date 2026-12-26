@@ -1,38 +1,21 @@
 # restnish
 
-Build a single-file [Restish](https://rest.sh/) CLI or configure Restish locally with Nix.
+Build standalone [Restish](https://rest.sh/) clients or configure Restish with Nix.
 
-```bash
-# Ship only result/bin/repo-info for this platform. No Nix or Restish required.
-nix build .#github
-./result/bin/repo-info get-repo --help
-./result/bin/repo-info get-repo rest-sh restish -f body.full_name -o json
-# "rest-sh/restish"
+```sh
+nix run github:mlavrinenko/restnish/v0.1.0#github -- get-repo rest-sh restish -f body.full_name -o json
+nix run github:mlavrinenko/restnish/v0.1.0#figma -- api list
 
-# Private, writable config and cache: restnish/<name>/ under the OS user directories.
-./result/bin/repo-info restish config path
-./result/bin/repo-info --licenses
-
-# Nix-managed Restish. Its private config is replaced on each run.
-nix run .#figma -- config path
-nix run .#figma -- api list
+# Ship only result/bin/weather.
+nix build github:mlavrinenko/restnish/v0.1.0#weather
+./result/bin/weather get-v1-forecast --help
 ```
-
-## Credentials and local changes
-
-Treat `settings` and `specs` as public. Nix can copy them to the store before checks run, and `mkClient` embeds them in the executable. Use runtime auth parameters such as `value = "env:API_TOKEN";` or `value = "command:cat /run/secrets/api-token";` instead of literal credentials. See the [GitHub profile](examples/github.nix).
-
-The checks catch common mistakes, not every secret. For a reviewed false positive, `allowUnsafeSecrets = [ "specs.github" ];` skips scanning just that spec. `"settings"` skips secret checks for **all** settings.
-
-`mkClient` uses [Restish's bundled defaults](https://rest.sh/docs/reference/embedding/). A local entry with the same API or auth-profile name **replaces the whole entry**. Even setting one local profile under `apis.github` hides the bundled URL and spec. Remove the local `apis.github` entry to restore the bundled commands. `mkWrapper` instead replaces its config on every run.
 
 ## Your flake
 
-[`settings`: Restish v2 JSON as Nix](https://rest.sh/docs/reference/config/) · [OpenAPI → commands](https://rest.sh/docs/reference/openapi-cli-integration/) · [Profiles](https://rest.sh/docs/reference/profiles/)
-
 ```nix
 {
-  inputs.restnish.url = "path:./restnish"; # local checkout
+  inputs.restnish.url = "github:mlavrinenko/restnish/v0.1.0";
   inputs.nixpkgs.follows = "restnish/nixpkgs";
 
   outputs = { nixpkgs, restnish, ... }:
@@ -45,24 +28,21 @@ The checks catch common mistakes, not every secret. For a reviewed false positiv
         default = restnish.lib.mkClient {
           inherit pkgs settings;
           name = "repo";
-          # Optional: self-contained OpenAPI 3.x YAML or JSON instead of spec_url/spec_files.
-          specs.github = ./restnish/examples/github.yaml;
-          # One bundled API: repo get-repo instead of repo github get-repo.
-          promote = "github";
+          specs.github = "${restnish}/examples/github/github.yaml";
+          promote = "github"; # repo get-repo instead of repo github get-repo
         };
 
         local = restnish.lib.mkWrapper {
           inherit pkgs settings;
-          name = "gh-api"; # default: restnish
+          name = "gh-api"; # private config replaced on each run
         };
       };
     };
 }
 ```
 
-```bash
-nix run . -- get-repo rest-sh restish
-nix run .#local -- get github/repos/rest-sh/restish
-```
+Only the [pinned nixpkgs](flake.lock) is tested.
 
-[GitHub example](examples/github.nix) · [Figma example](examples/figma.nix)
+[Settings](https://rest.sh/docs/reference/config/) · [Local overrides](https://rest.sh/docs/reference/embedding/#bundled-defaults) · [Runtime credentials & security](SECURITY.md)
+
+[GitHub](examples/github/) · [Open-Meteo](examples/weather.nix) · [Figma profiles](examples/figma.nix) · [Home Manager](examples/home-manager.nix)

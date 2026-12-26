@@ -33,7 +33,7 @@ assert !(accepted wrapper (profiles { headers = [ "Api_Key: short" ]; }));
 assert !(accepted client (profiles { query = [ "api_key=short" ]; }));
 assert !(accepted client { apis.store.base_url = "https://user:short@example.org"; });
 assert !(accepted wrapper (profiles { url_overrides."https://user:short@example.org" = base_url; }));
-assert accepted wrapper { apis.store.spec_files = [ ../examples/github.yaml ]; };
+assert accepted wrapper { apis.store.spec_files = [ ../examples/github/github.yaml ]; };
 assert accepted client (profiles { auth = credential "command:cat /run/secret"; });
 assert accepted client (profiles {
   headers = [ "X-Request-ID: public" ];

@@ -17,13 +17,14 @@
           example = path: import path { pkgs = nixpkgs.legacyPackages.${system}; restnish = self; };
         in
         {
-          github = example ./examples/github.nix;
+          github = example ./examples/github;
           figma = example ./examples/figma.nix;
+          weather = example ./examples/weather.nix;
         });
 
       checks = eachSystem (system: import ./tests {
         pkgs = nixpkgs.legacyPackages.${system};
-        inherit (self.packages.${system}) github figma;
+        inherit (self.packages.${system}) github figma weather;
       });
     };
 }

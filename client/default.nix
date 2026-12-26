@@ -47,7 +47,7 @@ pkgs.buildGoModule (final: {
     cp ${configFile} cmd/restnish/settings.json
     ${lib.concatMapAttrsStringSep "\n" packSpec specs}
     {
-      cat LICENSE.md "$GOROOT/LICENSE"
+      cat ${../LICENSE} LICENSE.md "$GOROOT/LICENSE"
       shopt -s globstar nullglob
       for file in vendor/**/{LICENSE*,COPYING*,NOTICE*}; do
         printf '\n\n--- %s ---\n\n' "$file"

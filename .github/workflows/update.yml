@@ -1,0 +1,48 @@
+name: Update nixpkgs
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+concurrency: update-nixpkgs
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      operation: ${{ steps.pr.outputs.pull-request-operation }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: nixbuild/nix-quick-install-action@9f63be77f412a248c9d9a65a4c82cf066cdf8f0c # v35
+        with:
+          github_access_token: ''
+      - run: nix flake update nixpkgs
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        id: pr
+        with:
+          branch: automation/nixpkgs
+          add-paths: flake.lock
+          title: 'chore: update nixpkgs'
+          commit-message: 'chore: update nixpkgs'
+          delete-branch: true
+
+  # GITHUB_TOKEN pushes don't trigger ordinary push CI. Run it on the PR head.
+  check:
+    needs: update
+    if: needs.update.outputs.operation == 'created' || needs.update.outputs.operation == 'updated'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref automation/nixpkgs
+        env:
+          GH_TOKEN: ${{ github.token }}
