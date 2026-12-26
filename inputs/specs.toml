@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# Match scalar credentials, not OpenAPI schema objects or security requirements.
+[[rules]]
+id = "inline-credential"
+regex = '''(?im)(?:^|[\s{,?&"'])(?:authorization|(?:x-)?api[-_]?key|(?:access[_-]|refresh[_-])?token|client[_-]secret|password)["']?[ \t]*[:=][ \t]*["']?([a-z0-9_+./=-]+)'''
+
+[[rules]]
+id = "url-credentials"
+regex = '''(?i)https?://[^/\s?#@]+:[^/\s?#@]+@'''
